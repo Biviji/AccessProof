@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AccessProof: catch the release that locks blind and keyboard users out</title>
+  <meta name="description" content="An AI agent that runs your user flows with a mouse, with the keyboard only and through a screen reader's view, and shows what each release broke for people with disabilities.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/ui/landing.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="AccessProof home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      AccessProof
+    </a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#problem">The problem</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#proof">The proof</a></li>
+        <li><a href="#stack">Under the hood</a></li>
+        <li><a href="https://github.com/Biviji/AccessProof">GitHub</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-ghost" href="/app">Run a test</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Your tests pass.<br>Blind users still can't sign in.</h1>
+      <p class="lead">AccessProof runs your user flows the way people with disabilities use them: once with a mouse, once with only the keyboard, and through a screen reader's view of the page. It compares each release with the last good one and shows exactly what broke, with proof and a fix.</p>
+      <div class="ctas">
+        <a class="btn btn-solid" href="/app">Run the demo <span aria-hidden="true">→</span></a>
+        <a class="btn btn-outline" href="#proof">See a failed release</a>
+        <a class="btn btn-link" href="https://github.com/Biviji/AccessProof">Read the code <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="note">A run takes about 20 seconds. Try version 1 of the demo login, then version 2, where one button became a <code>&lt;div&gt;</code>.</p>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Live demo · real Chromium · Gemini picks the elements · axe-core checks the page</p>
+
+      <figure class="path" aria-labelledby="path-caption">
+        <svg viewBox="0 0 1200 230" role="img" aria-labelledby="path-title path-desc">
+          <title id="path-title">Keyboard focus path on version 2 of the demo login</title>
+          <desc id="path-desc">Tab 1 reaches Email, Tab 2 Password, Tab 3 the show-password button, then Tab 4 jumps to Forgot password and Tab 5 leaves the page. The Sign in control is skipped, so a keyboard user cannot sign in.</desc>
+          <g class="line">
+            <path d="M80 150 L280 95 L480 140" />
+            <path class="jump" d="M480 140 Q690 0 900 95" />
+            <path class="tail" d="M900 95 L1120 140" />
+          </g>
+          <g class="node" transform="translate(80 150)"><circle r="7"/><text y="-22" class="lbl">Email</text><text y="36" class="sub">Tab 1</text></g>
+          <g class="node" transform="translate(280 95)"><circle r="7"/><text y="-22" class="lbl">Password</text><text y="36" class="sub">Tab 2 · no focus ring</text></g>
+          <g class="node" transform="translate(480 140)"><circle r="7"/><text y="38" class="lbl">Show password</text><text y="60" class="sub">Tab 3 · no name</text></g>
+          <g class="node missed" transform="translate(690 160)"><rect x="-58" y="-20" width="116" height="40" rx="8"/><text y="6" class="lbl">Sign in</text><text y="44" class="sub">skipped · was a &lt;button&gt;</text></g>
+          <g class="node" transform="translate(900 95)"><circle r="7"/><circle r="15" class="halo"/><text y="44" class="lbl">Forgot password?</text><text y="66" class="sub">Tab 4</text></g>
+          <g class="node" transform="translate(1120 140)"><circle r="7"/><text y="-22" class="lbl">Leaves the page</text><text y="36" class="sub">Tab 5</text></g>
+          <text class="jump-label" x="690" y="52">Tab jumps over "Sign in"</text>
+        </svg>
+        <figcaption id="path-caption">Drawn from a real run on version 2 · "Sign in" never receives focus</figcaption>
+      </figure>
+    </section>
+
+    <section id="problem" class="section" aria-labelledby="problem-title">
+      <h2 id="problem-title">One small change.<br>One locked door.</h2>
+      <p class="section-lead">A developer restyles the "Sign in" button and swaps the <code>&lt;button&gt;</code> for a <code>&lt;div&gt;</code>. It looks the same and works with a click, so every end-to-end test passes. But Tab jumps over it, Enter does nothing, and a screen reader no longer calls it a button.</p>
+      <ul class="people" aria-label="Who gets locked out">
+        <li>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.9 4.2A9.7 9.7 0 0 1 12 4c5 0 9 4.5 10 8a12.6 12.6 0 0 1-2.2 3.6"/><path d="M6.6 6.6C4.4 8 2.8 10.1 2 12c1 3.5 5 8 10 8a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg></span>
+          <h3>Blind people</h3>
+          <p>A screen reader reads the page aloud. A <code>&lt;div&gt;</code> is announced as plain text, not as something to press.</p>
+        </li>
+        <li>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4M7 16h10"/></svg></span>
+          <h3>Keyboard users</h3>
+          <p>People who can't use a mouse move with Tab. If Tab never stops on the button, the task can't be finished.</p>
+        </li>
+        <li>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg></span>
+          <h3>Low vision</h3>
+          <p>Zoomed-in users follow the focus ring. Remove it with <code>outline: none</code> and they lose their place.</p>
+        </li>
+        <li>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg></span>
+          <h3>Motor disabilities</h3>
+          <p>Switches and voice control move through a page the way Tab does, so they break in the same place.</p>
+        </li>
+      </ul>
+      <p class="aside">About <strong>1 in 6 people</strong> live with a significant disability (WHO). Scanners check rules one page at a time, end-to-end tests click with a mouse, and audits happen once a year. None of them asks: <em>can a keyboard user still finish the task after this release?</em></p>
+    </section>
+
+    <section id="how" class="section" aria-labelledby="how-title">
+      <h2 id="how-title">Three runs.<br>One verdict.</h2>
+      <p class="section-lead">You describe the task in plain words: <em>type into "Email field", activate "Sign in button"</em>. The agent finds each element by meaning from a screenshot and the page structure, so the test survives redesigns.</p>
+      <ol class="steps">
+        <li>
+          <p class="kicker">01 · mouse</p>
+          <h3>It does the task like a person</h3>
+          <p>Gemini reads a screenshot and a numbered list of the page's controls and picks the one each step means. It can only choose what's on the page: at most 3 tries per step, never a random click.</p>
+        </li>
+        <li>
+          <p class="kicker">02 · keyboard</p>
+          <h3>Then again with only Tab, Enter and Space</h3>
+          <p>Focus starts at the top. After every key press it reads where focus landed. An element Tab never reaches, a focus trap or a missing focus ring fails the run.</p>
+        </li>
+        <li>
+          <p class="kicker">03 · screen reader</p>
+          <h3>It reads what a screen reader gets</h3>
+          <p>The full accessibility tree through the Chrome DevTools Protocol, plus axe-core. The LLM writes a concrete fix for each violation, such as <code>aria-label="Show password"</code>.</p>
+        </li>
+      </ol>
+      <div class="compare">
+        <p class="kicker">04 · compare</p>
+        <p>The first passing run becomes the <strong>baseline</strong>: roles, names, Tab order and axe rules. Every later run reports what changed, in words a developer can act on: <em>"Sign in" was a button and is now plain text. Tab no longer reaches it.</em></p>
+      </div>
+    </section>
+
+    <section id="proof" class="section" aria-labelledby="proof-title">
+      <h2 id="proof-title">What one release broke.</h2>
+      <p class="section-lead">Version 2 of the demo login, compared with version 1. The mouse still signs in. Everything below came from one run.</p>
+      <dl class="stats">
+        <div><dt>Mouse run</dt><dd class="good">PASS</dd><dd class="desc">A sighted mouse user notices nothing.</dd></div>
+        <div><dt>Keyboard run</dt><dd class="bad">FAIL</dd><dd class="desc">Tab skips "Sign in": no way to submit the form.</dd></div>
+        <div><dt>Regressions found</dt><dd>6</dd><dd class="desc">Scenario now failing, button became text, Tab skips it, a new axe rule, and the eye button lost its name.</dd></div>
+        <div><dt>LLM calls</dt><dd>4</dd><dd class="desc">The keyboard run reuses the mouse run's lookups.</dd></div>
+      </dl>
+      <figure class="shot">
+        <img src="/ui/landing/focus-missed.webp" width="1536" height="730" loading="lazy" alt="Screenshot of the demo login at the moment of failure. A red dashed box surrounds the Sign in button that Tab skipped, a green box surrounds Forgot password where focus went instead, and a caption reads: Focus should be on Sign in but went to Forgot password.">
+        <figcaption>Evidence, taken at the moment focus should have reached the button. Red dashed: the element Tab skipped. Green: where focus went.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="/ui/landing/fail-overview.webp" width="1440" height="900" loading="lazy" alt="The AccessProof report for version 2: a red FAIL banner, What broke with expected and actual behaviour, a suggested fix replacing the div with a button, steps to reproduce and the changes since the baseline.">
+        <figcaption>The report: what broke, steps to reproduce, the fix, and every change since the baseline.</figcaption>
+      </figure>
+    </section>
+
+    <section id="stack" class="section" aria-labelledby="stack-title">
+      <h2 id="stack-title">Under the hood.</h2>
+      <p class="section-lead">One Python service drives a real browser. Every AI step has a fallback, so it also runs in CI with no keys at all.</p>
+      <ul class="grid">
+        <li><h3>Playwright + Chromium</h3><p>A real browser for both runs. The keyboard run reads <code>document.activeElement</code> after every key press.</p></li>
+        <li><h3>Gemini 3.1 Flash-Lite</h3><p>Finds elements by meaning from a screenshot, writes fixes and bug reports. Free tier. Claude, Groq or a local Ollama model also work.</p></li>
+        <li><h3>axe-core + AX tree</h3><p>WCAG rule checks and the full accessibility tree from the Chrome DevTools Protocol.</p></li>
+        <li><h3>Regression detector</h3><p>A JSON baseline per scenario. Reports changed roles, lost names, skipped elements and a changed focus order.</p></li>
+        <li><h3>Evidence recorder</h3><p>Video of each run, a screenshot per Tab press, an annotated GIF, console and network logs.</p></li>
+        <li><h3>CI and GitHub</h3><p>The CLI exits with code 1 on a failure, so it can block a merge. It can also file the GitHub issue with the evidence.</p></li>
+      </ul>
+    </section>
+
+    <section class="section final" aria-labelledby="final-title">
+      <h2 id="final-title">Test it the way they use it.</h2>
+      <div class="ctas">
+        <a class="btn btn-solid" href="/app">Run the demo <span aria-hidden="true">→</span></a>
+        <a class="btn btn-outline" href="https://github.com/Biviji/AccessProof">View on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>AccessProof · open source</p>
+    <ul>
+      <li><a href="https://github.com/Biviji/AccessProof">Source</a></li>
+      <li><a href="/app">Test app</a></li>
+      <li><a href="/api/config">API</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

@@ -119,7 +119,7 @@ async function init() {
   await Promise.all([loadBaselines(), loadHistory()]);
 
   const run = new URLSearchParams(location.search).get("run");
-  if (run) openRun(run, false).catch(() => history.replaceState(null, "", "/"));
+  if (run) openRun(run, false).catch(() => history.replaceState(null, "", location.pathname));
   showView(location.hash.slice(1) || "tests", false);
 }
 
@@ -128,7 +128,7 @@ function showView(view, focus = true) {
   for (const v of ["tests", "history", "settings"]) $(`view-${v}`).hidden = v !== view;
   document.querySelectorAll(".navlink").forEach((link) => link.toggleAttribute("aria-current", link.dataset.view === view));
   document.querySelectorAll(".navlink[aria-current]").forEach((link) => link.setAttribute("aria-current", "page"));
-  history.replaceState(null, "", `${location.search}${view === "tests" ? "" : `#${view}`}` || "/");
+  history.replaceState(null, "", `${location.pathname}${location.search}${view === "tests" ? "" : `#${view}`}`);
   if (view === "history") loadHistory();
   if (view === "settings") renderSettings();
   if (focus) $("main").focus();

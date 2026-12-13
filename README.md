@@ -18,7 +18,7 @@ what an update broke, with evidence and a fix.
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-51-success)
 
-**[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)**
+**[Live demo](https://accessproof.onrender.com)** · **[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)**
 
 <table>
   <tr>
@@ -252,7 +252,7 @@ copy .env.example .env        # add GEMINI_API_KEY (optional)
 .\.venv\Scripts\python -m accessproof serve
 ```
 
-Open http://127.0.0.1:8000, run **Version 1**, then **Version 2**. On macOS or Linux use
+Open http://127.0.0.1:8000 for the landing page, or http://127.0.0.1:8000/app for the test app. Run **Version 1**, then **Version 2**. On macOS or Linux use
 `.venv/bin/` instead of `.\.venv\Scripts\`. If port 8000 is taken, use `serve --port 8010` and
 set `ACCESSPROOF_BASE_URL=http://127.0.0.1:8010`. Set `ACCESSPROOF_HEADLESS=false` to watch the
 agent work in a browser window.
@@ -264,7 +264,7 @@ docker build -t accessproof .
 docker run -p 7860:7860 -e GEMINI_API_KEY=your-key accessproof
 ```
 
-Open http://127.0.0.1:7860. The image starts in **public mode**: it only tests public websites and
+Open http://127.0.0.1:7860 (the test app is at `/app`). The image starts in **public mode**: it only tests public websites and
 its own demo pages, refuses private and internal addresses (`localhost`, `10.x`, `192.168.x`, cloud
 metadata), and queues at most three runs. A full run peaks at about 120 MB of memory.
 
@@ -272,7 +272,9 @@ metadata), and queues at most three runs. A full run peaks at about 120 MB of me
 
 [Deploy to Render](https://render.com/deploy?repo=https://github.com/Biviji/AccessProof) reads
 [`render.yaml`](render.yaml), builds the Dockerfile on the free plan and asks for
-`GEMINI_API_KEY`. Without a key the demo still works, with text matching and fix templates.
+`GEMINI_API_KEY`. Without a key the demo still works, with text matching and fix templates. The
+public demo runs at **https://accessproof.onrender.com**. The free plan sleeps after 15 minutes
+without visitors, so the first visit can take about a minute.
 
 ## 8. Write your own scenario
 
