@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AccessProof: accessibility regression testing</title>
+  <link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">AP</span>
+      <div>
+        <h1>AccessProof</h1>
+        <p class="tagline">Accessibility regression testing agent</p>
+      </div>
+    </div>
+    <ul class="pills" aria-label="Integrations">
+      <li id="pill-llm" class="pill">Claude: checking…</li>
+      <li id="pill-github" class="pill">GitHub: checking…</li>
+    </ul>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <section class="card" aria-labelledby="run-title">
+        <h2 id="run-title">Run the agent</h2>
+        <form id="run-form">
+          <label for="scenario">Scenario</label>
+          <select id="scenario" name="scenario"></select>
+          <p id="scenario-desc" class="hint"></p>
+
+          <fieldset>
+            <legend>Site under test</legend>
+            <div id="versions" class="choices"></div>
+            <label class="choice">
+              <input type="radio" name="target" value="custom">
+              <span>Custom URL</span>
+            </label>
+            <label for="url" class="sr-only">URL to test</label>
+            <input id="url" name="url" type="url" placeholder="https://example.com/login" spellcheck="false">
+            <a id="open-page" class="small-link" href="#" target="_blank" rel="noopener">Open this page in a new tab</a>
+          </fieldset>
+
+          <fieldset>
+            <legend>Baseline</legend>
+            <label class="choice"><input type="radio" name="baseline" value="auto" checked><span>Auto <small>save the first passing run, then compare</small></span></label>
+            <label class="choice"><input type="radio" name="baseline" value="save"><span>Save this run as the baseline</span></label>
+            <label class="choice"><input type="radio" name="baseline" value="compare"><span>Compare only</span></label>
+          </fieldset>
+
+          <button id="run-button" class="primary" type="submit">Run Agent</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="baseline-title">
+        <h2 id="baseline-title">Baseline</h2>
+        <div id="baseline-info" class="hint">No baseline yet.</div>
+        <button id="baseline-delete" class="ghost" type="button" hidden>Delete baseline</button>
+      </section>
+
+      <section class="card" aria-labelledby="history-title">
+        <h2 id="history-title">Recent runs</h2>
+        <ul id="history" class="history"></ul>
+      </section>
+    </aside>
+
+    <main id="results" class="main" tabindex="-1">
+      <section id="verdict" class="verdict idle" aria-live="polite">
+        <div class="verdict-badge" id="verdict-badge">READY</div>
+        <div class="verdict-text">
+          <h2 id="verdict-title">Pick a version and run the agent</h2>
+          <p id="verdict-summary">Version 1 is the site before the update. Version 2 replaced the "Sign in" button with a div.</p>
+        </div>
+      </section>
+
+      <section class="card" id="log-card" aria-labelledby="log-title" hidden>
+        <h2 id="log-title">Live log</h2>
+        <ol id="log" class="log" aria-live="polite"></ol>
+      </section>
+
+      <div id="report" hidden>
+        <div class="grid two">
+          <section class="card" aria-labelledby="mouse-title">
+            <h2 id="mouse-title"><span class="num">1</span> Browser agent <small>mouse user</small></h2>
+            <div id="mouse"></div>
+          </section>
+          <section class="card" aria-labelledby="kb-title">
+            <h2 id="kb-title"><span class="num">2</span> Keyboard navigator <small>Tab, Enter and Space only</small></h2>
+            <div id="keyboard"></div>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="evidence-title">
+          <h2 id="evidence-title"><span class="num">5</span> Evidence</h2>
+          <div id="evidence"></div>
+        </section>
+
+        <div class="grid two">
+          <section class="card" aria-labelledby="regression-title">
+            <h2 id="regression-title"><span class="num">4</span> Regressions against the baseline</h2>
+            <div id="regression"></div>
+          </section>
+          <section class="card" aria-labelledby="a11y-title">
+            <h2 id="a11y-title"><span class="num">3</span> Accessibility tree and axe-core</h2>
+            <div id="a11y"></div>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="issue-title">
+          <h2 id="issue-title"><span class="num">6</span> GitHub issue</h2>
+          <div id="issue"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="/ui/app.js"></script>
+</body>
+</html>

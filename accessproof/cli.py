@@ -33,7 +33,7 @@ def _run(args: argparse.Namespace, settings: Settings) -> int:
 def _serve(args: argparse.Namespace, settings: Settings) -> int:
     import uvicorn
 
-    uvicorn.run("server.app:app", host=args.host, port=args.port, reload=False)
+    uvicorn.run("server.app:create_app", factory=True, host=args.host, port=args.port)
     return 0
 
 

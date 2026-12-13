@@ -37,9 +37,14 @@ def _free_port() -> int:
 
 
 @pytest.fixture(scope="session")
-def base_url():
+def server_settings(tmp_path_factory):
+    return Settings(use_llm=False, data_dir=tmp_path_factory.mktemp("server-data"), action_timeout_ms=3000)
+
+
+@pytest.fixture(scope="session")
+def base_url(server_settings):
     port = _free_port()
-    config = uvicorn.Config(create_app(), host="127.0.0.1", port=port, log_level="warning")
+    config = uvicorn.Config(create_app(server_settings), host="127.0.0.1", port=port, log_level="warning")
     server = uvicorn.Server(config)
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
