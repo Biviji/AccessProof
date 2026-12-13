@@ -119,7 +119,7 @@ async function init() {
   await Promise.all([loadBaselines(), loadHistory()]);
 
   const run = new URLSearchParams(location.search).get("run");
-  if (run) openRun(run).catch(() => history.replaceState(null, "", "/"));
+  if (run) openRun(run, false).catch(() => history.replaceState(null, "", "/"));
   showView(location.hash.slice(1) || "tests", false);
 }
 
@@ -334,7 +334,7 @@ function renderLog(lines) {
   $("log-summary").textContent = `Live log (${lines.length} ${lines.length === 1 ? "line" : "lines"})`;
 }
 
-async function openRun(id) {
+async function openRun(id, focus = true) {
   clearTimeout(state.poll);
   state.runId = id;
   const data = await api(`/api/runs/${id}`);
@@ -344,14 +344,14 @@ async function openRun(id) {
     pollRun(id);
     return;
   }
-  showResult(data.result);
+  showResult(data.result, focus);
 }
 
 function stat(label, value, tone) {
   return h("li", { class: tone || "" }, `${label}:`, h("strong", {}, value));
 }
 
-function showResult(result) {
+function showResult(result, focus = true) {
   clearInterval(state.timer);
   state.result = result;
   history.replaceState(null, "", `?run=${result.id}`);
@@ -400,7 +400,7 @@ function showResult(result) {
   renderReader(result.accessibility);
   selectTab("overview", false);
   $("result-title").setAttribute("tabindex", "-1");
-  $("result-title").focus();
+  if (focus) $("result-title").focus();
 }
 
 function setupTabs() {
