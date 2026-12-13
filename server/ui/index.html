@@ -13,13 +13,10 @@
       <span class="logo" aria-hidden="true">AP</span>
       <div>
         <h1>AccessProof</h1>
-        <p class="tagline">Accessibility regression testing agent</p>
+        <p class="tagline">Finds what an update broke for keyboard and screen reader users</p>
       </div>
     </div>
-    <ul class="pills" aria-label="Integrations">
-      <li id="pill-llm" class="pill">Claude: checking…</li>
-      <li id="pill-github" class="pill">GitHub: checking…</li>
-    </ul>
+    <p id="pill-llm" class="pill">LLM: checking…</p>
   </header>
 
   <div class="layout">
@@ -39,16 +36,17 @@
               <span>Custom URL</span>
             </label>
             <label for="url" class="sr-only">URL to test</label>
-            <input id="url" name="url" type="url" placeholder="https://example.com/login" spellcheck="false">
+            <input id="url" name="url" type="url" placeholder="https://example.com/login" spellcheck="false" required>
             <a id="open-page" class="small-link" href="#" target="_blank" rel="noopener">Open this page in a new tab</a>
           </fieldset>
 
-          <fieldset>
-            <legend>Baseline</legend>
-            <label class="choice"><input type="radio" name="baseline" value="auto" checked><span>Auto <small>save the first passing run, then compare</small></span></label>
-            <label class="choice"><input type="radio" name="baseline" value="save"><span>Save this run as the baseline</span></label>
-            <label class="choice"><input type="radio" name="baseline" value="compare"><span>Compare only</span></label>
-          </fieldset>
+          <label for="baseline-mode" class="spaced">Baseline</label>
+          <select id="baseline-mode" name="baseline">
+            <option value="auto">Auto</option>
+            <option value="save">Save as new baseline</option>
+            <option value="compare">Compare only</option>
+          </select>
+          <p id="baseline-hint" class="hint"></p>
 
           <button id="run-button" class="primary" type="submit">Run Agent</button>
         </form>
@@ -71,46 +69,45 @@
         <div class="verdict-badge" id="verdict-badge">READY</div>
         <div class="verdict-text">
           <h2 id="verdict-title">Pick a version and run the agent</h2>
-          <p id="verdict-summary">Version 1 is the site before the update. Version 2 replaced the "Sign in" button with a div.</p>
+          <p id="verdict-summary">Run version 1 first to save a baseline, then run version 2, where the "Sign in" button was replaced with a div.</p>
+          <ul id="verdict-stats" class="stats" aria-label="Run summary"></ul>
         </div>
       </section>
 
-      <section class="card" id="log-card" aria-labelledby="log-title" hidden>
-        <h2 id="log-title">Live log</h2>
-        <ol id="log" class="log" aria-live="polite"></ol>
+      <section class="card" id="progress-card" aria-labelledby="progress-title" hidden>
+        <h2 id="progress-title">Progress</h2>
+        <ol id="progress" class="progress"></ol>
+        <details id="log-details">
+          <summary>Run log</summary>
+          <ol id="log" class="log"></ol>
+        </details>
       </section>
 
       <div id="report" hidden>
-        <div class="grid two">
-          <section class="card" aria-labelledby="mouse-title">
-            <h2 id="mouse-title"><span class="num">1</span> Browser agent <small>mouse user</small></h2>
-            <div id="mouse"></div>
-          </section>
-          <section class="card" aria-labelledby="kb-title">
-            <h2 id="kb-title"><span class="num">2</span> Keyboard navigator <small>Tab, Enter and Space only</small></h2>
-            <div id="keyboard"></div>
-          </section>
-        </div>
+        <section class="card" id="broke-card" aria-labelledby="broke-title">
+          <h2 id="broke-title">What broke</h2>
+          <div id="broke"></div>
+        </section>
 
         <section class="card" aria-labelledby="evidence-title">
-          <h2 id="evidence-title"><span class="num">5</span> Evidence</h2>
+          <h2 id="evidence-title">Evidence</h2>
           <div id="evidence"></div>
         </section>
 
         <div class="grid two">
-          <section class="card" aria-labelledby="regression-title">
-            <h2 id="regression-title"><span class="num">4</span> Regressions against the baseline</h2>
-            <div id="regression"></div>
+          <section class="card" aria-labelledby="mouse-title">
+            <h2 id="mouse-title">Mouse run <small>like a sighted mouse user</small></h2>
+            <div id="mouse"></div>
           </section>
-          <section class="card" aria-labelledby="a11y-title">
-            <h2 id="a11y-title"><span class="num">3</span> Accessibility tree and axe-core</h2>
-            <div id="a11y"></div>
+          <section class="card" aria-labelledby="kb-title">
+            <h2 id="kb-title">Keyboard run <small>Tab, Enter and Space only</small></h2>
+            <div id="keyboard"></div>
           </section>
         </div>
 
-        <section class="card" aria-labelledby="issue-title">
-          <h2 id="issue-title"><span class="num">6</span> GitHub issue</h2>
-          <div id="issue"></div>
+        <section class="card" aria-labelledby="a11y-title">
+          <h2 id="a11y-title">Screen reader view <small>accessibility tree and axe-core</small></h2>
+          <div id="a11y"></div>
         </section>
       </div>
     </main>
