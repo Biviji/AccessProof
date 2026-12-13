@@ -114,11 +114,16 @@ async function init() {
   document.querySelectorAll(".navlink").forEach((link) => link.addEventListener("click", () => showView(link.dataset.view)));
   setupTabs();
 
+  const params = new URLSearchParams(location.search);
+  if (scenarios.some((s) => s.name === params.get("scenario"))) select.value = params.get("scenario");
   renderSites();
+  const site = document.querySelector(`input[name="site"][value="${CSS.escape(params.get("site") || "")}"]`);
+  if (site && site.value !== "custom") { site.checked = true; syncUrl(); }
+  if (params.has("scenario") || params.has("site")) history.replaceState(null, "", location.pathname);
   updateBaselineHint();
   await Promise.all([loadBaselines(), loadHistory()]);
 
-  const run = new URLSearchParams(location.search).get("run");
+  const run = params.get("run");
   if (run) openRun(run, false).catch(() => history.replaceState(null, "", location.pathname));
   showView(location.hash.slice(1) || "tests", false);
 }
