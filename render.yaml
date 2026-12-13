@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: accessproof
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/config
+    autoDeploy: true
+    envVars:
+      - key: ACCESSPROOF_LLM_PROVIDER
+        value: gemini
+      - key: ACCESSPROOF_PUBLIC_MODE
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false

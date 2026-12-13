@@ -131,4 +131,4 @@ docker run -p 7860:7860 -e GEMINI_API_KEY=your-key accessproof
 
 The image starts in public mode (`ACCESSPROOF_PUBLIC_MODE=true`): it only tests public websites and its own demo pages, refuses private and internal addresses, and queues at most three runs.
 
-On Hugging Face, create a Space with the Docker SDK, push this repository to it, and add `GEMINI_API_KEY` as a secret in the Space settings. Without a key the demo still works, using text matching and fix templates.
+On Render, open https://render.com/deploy?repo=https://github.com/Biviji/AccessProof : it reads `render.yaml`, builds the Dockerfile on the free plan and asks for `GEMINI_API_KEY`. A run fits in the free plan's 512 MB (about 120 MB at peak). Without a key the demo still works, using text matching and fix templates.
