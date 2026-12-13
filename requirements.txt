@@ -1,0 +1,10 @@
+anthropic>=2.20
+playwright>=1.66
+axe-playwright-python>=0.1.10
+fastapi>=0.168
+uvicorn[standard]>=0.30
+httpx>=0.29
+pydantic>=2.14
+pillow>=13.0
+python-dotenv>=1.0
+pytest>=8.0
