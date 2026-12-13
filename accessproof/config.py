@@ -56,6 +56,7 @@ class Settings:
     base_url: str = "http://127.0.0.1:8000"
     github_token: str | None = None
     github_repo: str | None = None
+    public_mode: bool = False
     max_attempts: int = 3
     action_timeout_ms: int = 5000
     navigation_timeout_ms: int = 30000
@@ -80,6 +81,7 @@ class Settings:
             base_url=_env("ACCESSPROOF_BASE_URL", "http://127.0.0.1:8000").rstrip("/"),
             github_token=_env("GITHUB_TOKEN"),
             github_repo=_env("GITHUB_REPO"),
+            public_mode=_flag("ACCESSPROOF_PUBLIC_MODE", False),
         )
 
     def with_overrides(self, **changes) -> Settings:

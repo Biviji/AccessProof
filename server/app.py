@@ -4,6 +4,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
@@ -16,9 +17,11 @@ from accessproof.llm import LLM
 from accessproof.regression import BaselineStore
 from accessproof.runner import Runner, file_issue, list_results, load_result, new_run_id, result_json
 from accessproof.scenario import find_scenario, list_scenarios
+from accessproof.urlguard import check_public_url
 from server.demo import router as demo_router
 
 UI_DIR = Path(__file__).parent / "ui"
+MAX_QUEUED_PUBLIC = 3
 
 
 class RunRequest(BaseModel):
@@ -53,6 +56,10 @@ class RunManager:
     def start(self, settings: Settings, body: RunRequest) -> RunState:
         scenario = find_scenario(settings.scenarios_dir, body.scenario)
         url = scenario.resolve_url(body.url or None, settings.base_url)
+        if settings.public_mode:
+            if len(self.active()) >= MAX_QUEUED_PUBLIC:
+                raise ValueError("The demo is busy with other tests. Try again in a minute.")
+            check_public_url(url, {urlsplit(settings.base_url).hostname or ""})
         state = RunState(new_run_id(), scenario.name, url)
         with self.lock:
             self.states[state.id] = state
@@ -81,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     manager = RunManager()
     app = FastAPI(title="AccessProof")
     app.include_router(demo_router)
+
     @app.middleware("http")
     async def revalidate_ui(request: Request, call_next):
         response = await call_next(request)

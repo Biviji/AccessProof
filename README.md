@@ -119,3 +119,16 @@ Actions: `fill`, `click`, `check`, `press`, `expect_text`, `expect_url`.
 ```
 
 The tests start the demo site on a free port and run real Chromium with the heuristics, so they need neither Claude nor GitHub. The GitHub API is mocked.
+
+## Deploy (Docker / Hugging Face Spaces)
+
+The image runs the agent headless with a real Chromium, so it needs a host that runs containers (Vercel and Streamlit Cloud cannot).
+
+```bash
+docker build -t accessproof .
+docker run -p 7860:7860 -e GEMINI_API_KEY=your-key accessproof
+```
+
+The image starts in public mode (`ACCESSPROOF_PUBLIC_MODE=true`): it only tests public websites and its own demo pages, refuses private and internal addresses, and queues at most three runs.
+
+On Hugging Face, create a Space with the Docker SDK, push this repository to it, and add `GEMINI_API_KEY` as a secret in the Space settings. Without a key the demo still works, using text matching and fix templates.
