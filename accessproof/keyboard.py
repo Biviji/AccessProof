@@ -74,6 +74,24 @@ class KeyboardRun(BaseModel):
         return list(seen.values())
 
 
+def tab_sweep(page: Page, max_presses: int = 60) -> list[DomElement]:
+    page.evaluate("() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); }")
+    order: list[DomElement] = []
+    seen: set[str] = set()
+    for _ in range(max_presses):
+        page.keyboard.press("Tab")
+        focused = active_element(page)
+        if focused is None:
+            if order:
+                break
+            continue
+        if focused.ap_id in seen:
+            break
+        seen.add(focused.ap_id)
+        order.append(focused)
+    return order
+
+
 def precedes(a: DomElement, b: DomElement) -> bool:
     if a.y + a.height / 2 < b.y:
         return True
