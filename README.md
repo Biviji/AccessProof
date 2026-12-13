@@ -1,8 +1,12 @@
 <div align="center">
 
+<img src="docs/images/cover.webp" alt="AccessProof: catch the release that locks people out. A sign-in form where Tab reaches Email and Password, then skips the Sign in button: mouse PASS, keyboard FAIL." width="100%" />
+
 # AccessProof
 
 **Catch the release that locks blind and keyboard users out.**
+
+<sub>Built for **Agent Stack 48: AI Agents Hackathon** · Human+Tech Week track</sub>
 
 AccessProof is an AI agent that tests a website the way people with disabilities use it. It runs
 a real task, such as signing in, once with a mouse and once with only the keyboard. It reads the
@@ -18,7 +22,7 @@ what an update broke, with evidence and a fix.
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-51-success)
 
-**[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)**
+**[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)** · **[Slides (PDF)](docs/AccessProof-slides.pdf)**
 
 <table>
   <tr>
