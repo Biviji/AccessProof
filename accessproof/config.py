@@ -58,6 +58,7 @@ class Settings:
     github_repo: str | None = None
     max_attempts: int = 3
     action_timeout_ms: int = 5000
+    navigation_timeout_ms: int = 30000
     viewport: tuple[int, int] = (1280, 800)
     scenarios_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent.parent / "scenarios")
 

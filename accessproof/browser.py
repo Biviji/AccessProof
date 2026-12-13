@@ -32,6 +32,7 @@ class Launcher:
             options["record_video_size"] = {"width": width, "height": height}
         context = self.browser.new_context(**options)
         context.set_default_timeout(self.settings.action_timeout_ms)
+        context.set_default_navigation_timeout(self.settings.navigation_timeout_ms)
         page = context.new_page()
         if on_page is not None:
             on_page(page)
