@@ -33,7 +33,7 @@ DESCRIBE_JS = """
     focusable: el.tabIndex >= 0 && !el.disabled && visible,
     visible,
     focus_indicator: indicator,
-    html: el.outerHTML.slice(0, 200),
+    html: el.outerHTML.replace(/\\sdata-ap-id="\\d+"/g, '').slice(0, 200),
     x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height),
   };
 }
@@ -99,7 +99,7 @@ class DomElement(BaseModel):
 
     @property
     def display_name(self) -> str:
-        return self.aria_label or self.label or self.text or self.placeholder or self.name or self.id or self.tag
+        return self.aria_label or self.label or self.text or self.placeholder or self.name or self.id or f"unnamed {self.semantic_kind}"
 
     @property
     def is_text_input(self) -> bool:

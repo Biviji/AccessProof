@@ -17,7 +17,8 @@ def test_demo_flow_v1_then_v2(settings, login_scenario, base_url):
     assert second.evidence.failure_screenshot == "failure.png"
     assert second.evidence.gif == "keyboard-focus.gif"
     assert second.finding.title_hint == '[A11y] "Sign in" button is not reachable with the keyboard'
-    assert any("Press Tab 3 times" in step for step in second.finding.steps_to_reproduce)
+    assert any("Press Tab 3 times" in step and '"unnamed button"' in step for step in second.finding.steps_to_reproduce)
+    assert second.finding.element_html == '<div class="btn" id="submit">Sign in</div>'
     assert "<button type=\"submit\" class=\"btn\">Sign in</button>" in second.finding.suggested_fix
 
     stored = load_result(settings, second.id)
