@@ -18,7 +18,7 @@ what an update broke, with evidence and a fix.
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-51-success)
 
-**[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)**
+**[Live demo](https://accessproof-simc.onrender.com)** · **[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)**
 
 <table>
   <tr>
@@ -272,7 +272,7 @@ metadata), and queues at most three runs. A full run peaks at about 120 MB of me
 [Deploy to Render](https://render.com/deploy?repo=https://github.com/Biviji/AccessProof) reads
 [`render.yaml`](render.yaml), builds the Dockerfile on the free plan and asks for
 `GEMINI_API_KEY`. Without a key the demo still works, with text matching and fix templates. The
-free plan sleeps after 15 minutes without visitors, so the first visit can take about a minute.
+free plan sleeps after 15 minutes without visitors, so the first visit can take about a minute. The hosted demo runs at https://accessproof-simc.onrender.com.
 
 ## 8. Write your own scenario
 
