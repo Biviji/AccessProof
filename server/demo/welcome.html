@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme: Welcome</title>
+  <link rel="stylesheet" href="/demo/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Welcome back</h1>
+    <p id="who"></p>
+    <p class="links"><a href="login">Sign out</a></p>
+  </main>
+  <script>
+    const email = new URLSearchParams(location.search).get("email") || "";
+    document.getElementById("who").textContent = email ? "Signed in as " + email : "";
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme: Sign in</title>
+  <link rel="stylesheet" href="/demo/static/style.css">
+  <style>
+    #password:focus, #password:focus-visible { outline: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sign in to Acme</h1>
+    <p class="release">Release 2.0</p>
+    <form id="login" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email">
+      <label for="password">Password</label>
+      <div class="password">
+        <input id="password" name="password" type="password" autocomplete="current-password">
+        <button type="button" class="eye icon-eye" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="btn" id="submit">Sign in</div>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+    <p class="links"><a href="#forgot">Forgot password?</a></p>
+  </main>
+  <script src="/demo/static/login.js"></script>
+  <script>
+    document.getElementById("submit").addEventListener("click", signIn);
+  </script>
+</body>
+</html>
