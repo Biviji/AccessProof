@@ -252,7 +252,7 @@ copy .env.example .env        # add GEMINI_API_KEY (optional)
 .\.venv\Scripts\python -m accessproof serve
 ```
 
-Open http://127.0.0.1:8000 for the landing page and http://127.0.0.1:8000/app for the app. Run **Version 1**, then **Version 2**. On macOS or Linux use
+Open http://127.0.0.1:8000, run **Version 1**, then **Version 2**. On macOS or Linux use
 `.venv/bin/` instead of `.\.venv\Scripts\`. If port 8000 is taken, use `serve --port 8010` and
 set `ACCESSPROOF_BASE_URL=http://127.0.0.1:8010`. Set `ACCESSPROOF_HEADLESS=false` to watch the
 agent work in a browser window.
