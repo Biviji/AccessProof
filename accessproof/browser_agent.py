@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import base64
+import io
 import time
 from collections.abc import Callable
 from typing import Literal
 
+from PIL import Image
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page
 from pydantic import BaseModel, Field
@@ -47,11 +50,27 @@ def settle(page: Page, timeout_ms: int = 3000) -> None:
         pass
 
 
+def _devtools(page: Page):
+    session = getattr(page, "_accessproof_cdp", None)
+    if session is None:
+        session = page.context.new_cdp_session(page)
+        setattr(page, "_accessproof_cdp", session)
+    return session
+
+
 def safe_screenshot(page: Page) -> bytes | None:
     try:
-        return page.screenshot(type="png", scale="css")
+        data = _devtools(page).send("Page.captureScreenshot", {"format": "png"})["data"]
+        width, height = page.evaluate("[window.innerWidth, window.innerHeight]")
     except PlaywrightError:
         return None
+    png = base64.b64decode(data)
+    image = Image.open(io.BytesIO(png))
+    if (image.width, image.height) == (width, height):
+        return png
+    out = io.BytesIO()
+    image.resize((width, height), Image.LANCZOS).save(out, format="PNG")
+    return out.getvalue()
 
 
 def find_element(
