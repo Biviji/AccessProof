@@ -92,7 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def revalidate_ui(request: Request, call_next):
         response = await call_next(request)
-        if request.url.path == "/" or request.url.path.startswith("/ui/"):
+        if request.url.path in {"/", "/app"} or request.url.path.startswith("/ui/"):
             response.headers["Cache-Control"] = "no-cache"
         return response
 
@@ -103,6 +103,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return base_settings.with_overrides(base_url=str(request.base_url).rstrip("/"))
 
     @app.get("/", include_in_schema=False)
+    def landing() -> FileResponse:
+        return FileResponse(UI_DIR / "landing.html")
+
+    @app.get("/app", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(UI_DIR / "index.html")
 

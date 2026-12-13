@@ -14,7 +14,9 @@ def _wait(base_url, run_id, timeout=60):
 
 
 def test_ui_and_config(base_url):
-    page = httpx.get(base_url + "/")
+    landing = httpx.get(base_url + "/")
+    assert landing.status_code == 200 and 'href="/app' in landing.text
+    page = httpx.get(base_url + "/app")
     assert page.status_code == 200 and "Run Test" in page.text
     assert httpx.get(base_url + "/ui/app.js").status_code == 200
     config = httpx.get(base_url + "/api/config").json()
