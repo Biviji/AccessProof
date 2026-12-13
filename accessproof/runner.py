@@ -30,6 +30,7 @@ Log = Callable[[str], None]
 class LLMUsage(BaseModel):
     enabled: bool
     model: str
+    provider: str = "anthropic"
     calls: int = 0
     errors: list[str] = Field(default_factory=list)
 
@@ -200,7 +201,7 @@ class Runner:
         recorder = EvidenceRecorder(run_dir)
         started = time.monotonic()
         result = RunResult(id=run_id, scenario=scenario.name, url=target, started_at=datetime.now(UTC).isoformat(timespec="seconds"))
-        self.log(f"Run {run_id}: {scenario.name} on {target} (LLM {'on: ' + self.settings.model if self.llm.enabled else 'off: heuristics'})")
+        self.log(f"Run {run_id}: {scenario.name} on {target} (LLM {'on: ' + self.llm.label if self.llm.enabled else 'off, using heuristics: ' + self.llm.status()})")
         try:
             self._execute(scenario, target, baseline_mode, recorder, result)
         except Exception as exc:
@@ -212,7 +213,7 @@ class Runner:
         result.summary = result.error or summarize(result)
         result.duration_s = round(time.monotonic() - started, 2)
         result.finished_at = datetime.now(UTC).isoformat(timespec="seconds")
-        result.llm = LLMUsage(enabled=self.llm.enabled, model=self.settings.model, calls=self.llm.calls, errors=self.llm.errors)
+        result.llm = LLMUsage(enabled=self.llm.enabled, model=self.settings.model, provider=self.settings.llm_provider, calls=self.llm.calls, errors=self.llm.errors)
         save_result(self.settings, result)
         self.log(f"Verdict: {result.verdict}: {result.summary}")
         return result
@@ -250,6 +251,8 @@ class Runner:
             result.baseline_action = "saved_first"
         else:
             result.regression = RegressionReport(status="no_baseline")
+        for error in self.llm.errors:
+            self.log(f"[llm] {error}")
         for regression in result.regression.regressions if result.regression else []:
             self.log(f"[regression] {regression.severity}: {regression.message}")
         self.log("Module 5: assembling evidence")

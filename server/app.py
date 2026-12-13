@@ -94,8 +94,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/config")
     def config(request: Request) -> dict:
         s = current(request)
+        llm = LLM(s)
         return {
-            "llm_enabled": LLM(s).enabled,
+            "llm_enabled": llm.enabled,
+            "llm_status": llm.status(),
+            "llm_provider": s.llm_provider,
+            "llm_label": s.llm_label,
             "model": s.model,
             "github_configured": s.github_configured,
             "github_repo": s.github_repo or "",

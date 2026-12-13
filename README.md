@@ -14,13 +14,28 @@ copy .env.example .env            # optional: Claude and GitHub settings
 .\.venv\Scripts\python -m accessproof serve
 ```
 
-Open http://127.0.0.1:8000.
+Open http://127.0.0.1:8000 (if that port is taken, use `serve --port 8010` and set `ACCESSPROOF_BASE_URL` to match).
 
 1. Choose **Version 1 (before update)** and click **Run Agent**. The agent signs in with the mouse and with the keyboard, and the run shows **PASS**. This first passing run becomes the baseline.
 2. Choose **Version 2 (after update)**, where the "Sign in" `<button>` became a `<div>`, and click **Run Agent**. Tab skips the button and the run shows **FAIL**, with the regressions, a screenshot of the moment focus should have reached the button, and a GIF of every Tab press.
 3. Click **Preview issue**, or **Create issue** if GitHub is configured.
 
-Everything works without Claude and without GitHub: element matching and fix suggestions fall back to heuristics, and issues are shown as a preview.
+Everything works without an LLM and without GitHub: element matching and fix suggestions fall back to heuristics, and issues are shown as a preview.
+
+## Choosing an LLM (free options included)
+
+Set `ACCESSPROOF_LLM_PROVIDER` in `.env` and add that provider's key:
+
+| Provider | Cost | Key | Default model | Screenshots |
+|---|---|---|---|---|
+| `gemini` | free tier | `GEMINI_API_KEY` from https://aistudio.google.com/apikey | `gemini-3.1-flash-lite` | yes |
+| `ollama` | free, runs on your PC | none: install Ollama, then `ollama pull qwen2.5vl:7b` | `qwen2.5vl:7b` | yes |
+| `groq` | free tier | `GROQ_API_KEY` | `openai/gpt-oss-120b` | no (sends the page structure as text) |
+| `openrouter` | free models available | `OPENROUTER_API_KEY` | set `ACCESSPROOF_LLM_MODEL` | depends on the model |
+| `openai-compatible` | any | `ACCESSPROOF_LLM_API_KEY` | set `ACCESSPROOF_LLM_MODEL` and `ACCESSPROOF_LLM_BASE_URL` | set `ACCESSPROOF_LLM_VISION` |
+| `anthropic` | paid | `ANTHROPIC_API_KEY` or `ant auth login` | `claude-opus-5-5` | yes |
+
+Every provider except Claude goes through the OpenAI-compatible chat API. The app asks for JSON matching a schema, checks the reply, and asks once more if the reply is invalid. Busy providers (503, 429, timeouts) are retried twice. A model that rejects images automatically falls back to text only. The keyboard run reuses the mouse run's element lookups, so a run makes about 4 LLM calls. If a model name is wrong, the run log lists the models the provider has.
 
 ## Configuration
 
@@ -28,8 +43,10 @@ All settings come from environment variables or `.env`. Never commit `.env`.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | | Claude access. You can also sign in with `ant auth login` instead. |
-| `ACCESSPROOF_MODEL` | `claude-opus-5-5` | Claude model |
+| `ACCESSPROOF_LLM_PROVIDER` | `anthropic` | `gemini`, `ollama`, `groq`, `openrouter`, `openai-compatible` or `anthropic` |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` | | Key for the chosen provider |
+| `ACCESSPROOF_LLM_MODEL` | provider default | Model name |
+| `ACCESSPROOF_LLM_BASE_URL`, `ACCESSPROOF_LLM_API_KEY`, `ACCESSPROOF_LLM_VISION` | provider default | Overrides for any OpenAI-compatible server |
 | `ACCESSPROOF_USE_LLM` | `true` | `false` forces the heuristics |
 | `ACCESSPROOF_HEADLESS` | `true` | `false` shows the browser |
 | `ACCESSPROOF_DATA_DIR` | `data` | Runs, baselines, videos and screenshots |

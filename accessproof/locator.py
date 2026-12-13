@@ -95,15 +95,28 @@ def heuristic_locate(elements: list[DomElement], target: str, action: str) -> Lo
     )
 
 
+def signature(element: DomElement) -> tuple:
+    return (element.tag, element.role, element.type, element.text, element.aria_label, element.label, element.placeholder, element.name, element.id)
+
+
 class Locator:
     def __init__(self, llm: LLM):
         self.llm = llm
+        self._cache: dict[tuple, tuple] = {}
 
     def locate(self, elements: list[DomElement], screenshot: bytes | None, target: str, action: str) -> LocateResult:
         visible = [el for el in elements if el.visible]
         if self.llm.enabled and screenshot is not None:
+            key = (target, action, tuple(sorted(signature(el) for el in visible)))
+            if key in self._cache:
+                wanted = self._cache[key]
+                match = next((el for el in visible if signature(el) == wanted), None)
+                if match is not None:
+                    return LocateResult(element=match, method="llm (cached)", confidence=1.0, reason="Same page and target as an earlier step")
             result = self._llm_locate(visible, screenshot, target, action)
             if result is not None:
+                if result.element is not None:
+                    self._cache[key] = signature(result.element)
                 return result
         return heuristic_locate(visible, target, action)
 
