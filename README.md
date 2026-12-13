@@ -9,6 +9,10 @@ a real task, such as signing in, once with a mouse and once with only the keyboa
 page the way a screen reader does, compares everything with the last good version, and shows
 what an update broke, with evidence and a fix.
 
+### ▶ Try it live: [accessproof-slmc.onrender.com](https://accessproof-slmc.onrender.com)
+
+<sub>Free hosting: the first visit can take about a minute while the server wakes up. Run Version 1, then Version 2.</sub>
+
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-Chromium-2EAD33?logo=playwright&logoColor=white)
 ![axe-core](https://img.shields.io/badge/axe--core-WCAG-663399)
@@ -18,7 +22,7 @@ what an update broke, with evidence and a fix.
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-51-success)
 
-**[Live demo](https://accessproof-slmc.onrender.com)** · **[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)**
+**[The problem](#1-the-problem)** · **[Demo](#3-the-demo-one-small-change-one-locked-door)** · **[How it works](#5-how-it-works)** · **[The AI part](#6-the-ai-part)** · **[Run it](#7-run-it)**
 
 <table>
   <tr>
