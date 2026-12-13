@@ -132,13 +132,15 @@ class EvidenceRecorder:
 
             def on_response(response: Response) -> None:
                 request = response.request
-                if request.url.startswith("data:"):
+                if request.url.startswith("data:") or request.url.endswith("/favicon.ico"):
                     return
                 self.evidence.network.append(NetworkEntry(
                     mode=mode, method=request.method, url=request.url, status=response.status, resource=request.resource_type,
                 ))
 
             def on_failed(request: Request) -> None:
+                if request.url.endswith("/favicon.ico"):
+                    return
                 self.evidence.network.append(NetworkEntry(
                     mode=mode, method=request.method, url=request.url, resource=request.resource_type, failure=request.failure or "failed",
                 ))
