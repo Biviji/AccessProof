@@ -1,0 +1,11 @@
+{
+  "name": "login",
+  "description": "Sign in with an email and a password",
+  "url": "/demo/v1/login",
+  "steps": [
+    {"action": "fill", "target": "Email field", "value": "test@example.com"},
+    {"action": "fill", "target": "Password field", "value": "correct-horse-battery"},
+    {"action": "click", "target": "Sign in button"},
+    {"action": "expect_text", "value": "Welcome back"}
+  ]
+}

@@ -1,11 +1,33 @@
 import socket
 import threading
 import time
+from pathlib import Path
 
 import pytest
 import uvicorn
 
+from accessproof.config import Settings
+from accessproof.llm import LLM
+from accessproof.locator import Locator
+from accessproof.scenario import Scenario
 from server.app import create_app
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def settings(tmp_path, base_url):
+    return Settings(use_llm=False, data_dir=tmp_path / "data", base_url=base_url, action_timeout_ms=3000)
+
+
+@pytest.fixture
+def locator(settings):
+    return Locator(LLM(settings))
+
+
+@pytest.fixture
+def login_scenario():
+    return Scenario.load(ROOT / "scenarios" / "login.json")
 
 
 def _free_port() -> int:
