@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from playwright.sync_api import BrowserContext, Page, sync_playwright
+from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
 
 from accessproof.config import Settings
 
@@ -17,22 +17,21 @@ class Session:
     video_path: Path | None = None
 
 
-@contextmanager
-def open_session(
-    settings: Settings,
-    video_dir: Path | None = None,
-    on_page: Callable[[Page], None] | None = None,
-) -> Iterator[Session]:
-    width, height = settings.viewport
-    options: dict = {"viewport": {"width": width, "height": height}}
-    if video_dir is not None:
-        video_dir.mkdir(parents=True, exist_ok=True)
-        options["record_video_dir"] = str(video_dir)
-        options["record_video_size"] = {"width": width, "height": height}
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=settings.headless)
-        context = browser.new_context(**options)
-        context.set_default_timeout(settings.action_timeout_ms)
+class Launcher:
+    def __init__(self, browser: Browser, settings: Settings):
+        self.browser = browser
+        self.settings = settings
+
+    @contextmanager
+    def session(self, video_dir: Path | None = None, on_page: Callable[[Page], None] | None = None) -> Iterator[Session]:
+        width, height = self.settings.viewport
+        options: dict = {"viewport": {"width": width, "height": height}}
+        if video_dir is not None:
+            video_dir.mkdir(parents=True, exist_ok=True)
+            options["record_video_dir"] = str(video_dir)
+            options["record_video_size"] = {"width": width, "height": height}
+        context = self.browser.new_context(**options)
+        context.set_default_timeout(self.settings.action_timeout_ms)
         page = context.new_page()
         if on_page is not None:
             on_page(page)
@@ -44,4 +43,23 @@ def open_session(
             context.close()
             if video is not None:
                 session.video_path = Path(video.path())
+
+
+@contextmanager
+def open_browser(settings: Settings) -> Iterator[Launcher]:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=settings.headless)
+        try:
+            yield Launcher(browser, settings)
+        finally:
             browser.close()
+
+
+@contextmanager
+def open_session(
+    settings: Settings,
+    video_dir: Path | None = None,
+    on_page: Callable[[Page], None] | None = None,
+) -> Iterator[Session]:
+    with open_browser(settings) as launcher, launcher.session(video_dir, on_page) as session:
+        yield session
