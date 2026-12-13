@@ -1,3 +1,104 @@
 # AccessProof
 
 Accessibility regression testing agent. It walks through user scenarios the way people do, including with the keyboard only, and finds what an update broke for people with disabilities.
+
+Most accessibility scanners check single rules: an image without `alt`, a button without a name. They don't check whether a person can actually finish a task. AccessProof runs the whole scenario (for example, signing in) twice: once as a mouse user and once with only Tab, Enter and Space. It reads the accessibility tree, checks it with axe-core, and compares everything with a baseline saved before the release. When something breaks, it records evidence and writes a GitHub issue.
+
+## Quick start
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\python -m playwright install chromium
+copy .env.example .env            # optional: Claude and GitHub settings
+.\.venv\Scripts\python -m accessproof serve
+```
+
+Open http://127.0.0.1:8000.
+
+1. Choose **Version 1 (before update)** and click **Run Agent**. The agent signs in with the mouse and with the keyboard, and the run shows **PASS**. This first passing run becomes the baseline.
+2. Choose **Version 2 (after update)**, where the "Sign in" `<button>` became a `<div>`, and click **Run Agent**. Tab skips the button and the run shows **FAIL**, with the regressions, a screenshot of the moment focus should have reached the button, and a GIF of every Tab press.
+3. Click **Preview issue**, or **Create issue** if GitHub is configured.
+
+Everything works without Claude and without GitHub: element matching and fix suggestions fall back to heuristics, and issues are shown as a preview.
+
+## Configuration
+
+All settings come from environment variables or `.env`. Never commit `.env`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | | Claude access. You can also sign in with `ant auth login` instead. |
+| `ACCESSPROOF_MODEL` | `claude-opus-5-5` | Claude model |
+| `ACCESSPROOF_USE_LLM` | `true` | `false` forces the heuristics |
+| `ACCESSPROOF_HEADLESS` | `true` | `false` shows the browser |
+| `ACCESSPROOF_DATA_DIR` | `data` | Runs, baselines, videos and screenshots |
+| `ACCESSPROOF_BASE_URL` | `http://127.0.0.1:8000` | Base for relative scenario URLs from the CLI |
+| `GITHUB_TOKEN` | | Token with the Issues and Contents read/write permissions |
+| `GITHUB_REPO` | | `owner/name` |
+
+Claude calls turn on the server-side refusal fallback (`fallbacks: "default"`), so a declined request is retried on a fallback model instead of failing. Any Claude error falls back to the heuristics and is listed in the run result.
+
+## How it works
+
+| # | Module | What it does |
+|---|---|---|
+| 1 | Browser agent (`accessproof/browser_agent.py`, `locator.py`, `dom.py`) | Opens headless Chromium with Playwright. Takes a screenshot and a simplified DOM, then finds the element a step describes ("Sign in button") by meaning: Claude reads both, or a heuristic matches text and role. Acts with `fill`, `click`, `check`, `press`. Tries each step at most 3 times, then stops and reports instead of clicking at random. |
+| 2 | Keyboard navigator (`accessproof/keyboard.py`) | Runs the same scenario with the keyboard only. Starts with focus at the top of the page and reads `document.activeElement` after every Tab. Reports elements Tab never reaches (critical), focus traps, focus lost to the page body, and focused elements with no visible focus indicator. Activates elements with Enter or Space and types into fields. |
+| 3 | Accessibility tree analyzer (`accessproof/a11y_tree.py`) | Reads the full accessibility tree through the Chrome DevTools Protocol, runs axe-core, and suggests a fix for each violation. For example, an icon-only button with an eye icon gets `aria-label="Show password"`. |
+| 4 | Regression detector (`accessproof/regression.py`) | Saves a JSON baseline: interactive accessibility nodes, Tab order, scenario results and axe rules. Later runs are compared with it: a changed role (button → plain text), an element Tab no longer reaches, a lost name, a new axe rule, a scenario that used to pass, a changed focus order. |
+| 5 | Evidence recorder (`accessproof/evidence.py`) | Records a video of each run, a screenshot after every Tab press, an annotated GIF (green: focus, red dashed: the missed target), console messages, page errors and network requests, and a screenshot of the moment focus should have reached the element. |
+| 6 | GitHub integration (`accessproof/github_integration.py`) | Writes the issue: title, steps to reproduce (including how many times to press Tab), expected and actual behaviour, impact, a suggested fix and the evidence. Uploads the evidence to the `accessproof-evidence` branch and creates the issue with the labels `bug`, `accessibility` and `priority-high`. |
+
+`accessproof/runner.py` runs the modules in order and writes `data/runs/<id>/result.json`. `server/` serves the test UI, the JSON API and the demo site.
+
+## CLI
+
+```powershell
+.\.venv\Scripts\python -m accessproof run --url http://127.0.0.1:8000/demo/v1/login        # PASS, saves the baseline
+.\.venv\Scripts\python -m accessproof run --url http://127.0.0.1:8000/demo/v2/login --issue --dry-run
+.\.venv\Scripts\python -m accessproof run --baseline save|compare|auto --no-llm --headed
+.\.venv\Scripts\python -m accessproof baseline list|delete
+.\.venv\Scripts\python -m accessproof scenarios
+```
+
+`run` exits with code 1 when the verdict is FAIL, so it can gate a CI job. The demo site has to be running (`serve`) to test the demo URLs.
+
+## Scenarios
+
+Scenarios are JSON files in `scenarios/`. Targets are plain descriptions, not selectors:
+
+```json
+{
+  "name": "login",
+  "url": "/demo/v1/login",
+  "steps": [
+    {"action": "fill", "target": "Email field", "value": "test@example.com"},
+    {"action": "fill", "target": "Password field", "value": "correct-horse-battery"},
+    {"action": "click", "target": "Sign in button"},
+    {"action": "expect_text", "value": "Welcome back"}
+  ]
+}
+```
+
+Actions: `fill`, `click`, `check`, `press`, `expect_text`, `expect_url`.
+
+## API
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/config` | Claude and GitHub status, demo URLs |
+| GET | `/api/scenarios` | Scenarios |
+| POST | `/api/runs` | Start a run: `{"scenario", "url", "baseline_mode"}` |
+| GET | `/api/runs`, `/api/runs/{id}` | Run list, run status with the live log and the result |
+| POST | `/api/runs/{id}/issue` | `{"dry_run": true}` for a preview, `false` to create the issue |
+| GET/DELETE | `/api/baselines[/{scenario}]` | Baselines |
+| GET | `/artifacts/{id}/...` | Screenshots, GIFs, videos, `result.json` |
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python -m pytest
+```
+
+The tests start the demo site on a free port and run real Chromium with the heuristics, so they need neither Claude nor GitHub. The GitHub API is mocked.
