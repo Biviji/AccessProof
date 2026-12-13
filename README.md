@@ -51,7 +51,6 @@ what an update broke, with evidence and a fix.
 12. [Code structure](#12-code-structure)
 13. [Tech stack](#13-tech-stack)
 14. [Design decisions](#14-design-decisions)
-15. [Limitations and roadmap](#15-limitations-and-roadmap)
 
 ---
 
@@ -398,14 +397,3 @@ tests/                   51 tests
 | 6 | Free providers through the **OpenAI-compatible API** | one vendor | anyone can try it at no cost; Claude stays one setting away |
 | 7 | **Evidence first** (screenshot, GIF, video, steps) | a text report | a developer believes what they can see, and reproduces it in seconds |
 | 8 | **Public mode** in the Docker image | an open URL box | a hosted demo must not become a proxy into private networks |
-
-## 15. Limitations and roadmap
-
-- **Chromium only.** Firefox and WebKit handle focus slightly differently; Playwright supports both,
-  so they are the next step.
-- **Keyboard and AX tree, not a real screen reader.** The agent reads what a screen reader would
-  get from the browser. Testing with NVDA or VoiceOver themselves is not automated yet.
-- **One flow per scenario.** Multi-page journeys like checkout work but need longer scenarios.
-  Recording a scenario by clicking through the page is planned.
-- **Coming next:** a GitHub Action that comments on pull requests, colour contrast and zoom (200%
-  and 400%) checks, and LLM-written scenarios from a one-line goal ("buy the cheapest item").
