@@ -65,13 +65,40 @@
       </aside>
 
       <section class="result" aria-live="polite" aria-busy="false" id="result">
-        <div id="result-empty" class="empty-state">
-          <h2>No test run yet</h2>
-          <ol>
-            <li>Pick <strong>Login (demo site)</strong> and <strong>Version 1</strong>, then click <strong>Run Test</strong>. It passes and becomes the baseline.</li>
-            <li>Switch to <strong>Version 2</strong>, where the "Sign in" button became a <code>&lt;div&gt;</code>, and run again.</li>
-            <li>Or pick a real site, such as <strong>Swag Labs</strong>, to check a live login.</li>
-          </ol>
+        <div id="result-empty" class="intro">
+          <section class="panel intro-hero" aria-labelledby="intro-title">
+            <p class="eyebrow">Accessibility regression testing</p>
+            <h2 id="intro-title">Catch the release that locks keyboard and screen reader users out</h2>
+            <p class="lead">A small change can make a page unusable for people who don't use a mouse. A developer swaps a <code>&lt;button&gt;</code> for a styled <code>&lt;div&gt;</code>: it looks the same and works with a click. But Tab skips it, Enter does nothing, and a screen reader no longer calls it a button. Usual tests click with a mouse, so they still pass, and the problem ships.</p>
+          </section>
+
+          <div class="intro-grid">
+            <section class="panel card" aria-labelledby="problem-title">
+              <h3 id="problem-title" class="card-title">The problem</h3>
+              <ul class="marks">
+                <li><span class="mark bad" aria-hidden="true">✕</span><span>About 1 in 6 people live with a disability, and many use only a keyboard or a screen reader.</span></li>
+                <li><span class="mark bad" aria-hidden="true">✕</span><span>Accessibility usually breaks <strong>between releases</strong>, through small changes that look harmless.</span></li>
+                <li><span class="mark bad" aria-hidden="true">✕</span><span>Manual accessibility checks are slow and rare. Most teams find out from a complaint, or a lawsuit.</span></li>
+              </ul>
+            </section>
+            <section class="panel card" aria-labelledby="does-title">
+              <h3 id="does-title" class="card-title">What AccessProof does</h3>
+              <ul class="marks">
+                <li><span class="mark good" aria-hidden="true">✓</span><span>Runs a user flow, such as signing in, <strong>twice</strong>: once with a mouse, then with only Tab, Enter and Space.</span></li>
+                <li><span class="mark good" aria-hidden="true">✓</span><span>Reads the page the way a screen reader does and checks it with axe-core.</span></li>
+                <li><span class="mark good" aria-hidden="true">✓</span><span>Compares everything with the last good version and shows exactly what broke, with screenshots, a step-by-step animation and a suggested fix.</span></li>
+              </ul>
+            </section>
+          </div>
+
+          <section class="panel card" aria-labelledby="try-title">
+            <h3 id="try-title" class="card-title">Try it in a minute</h3>
+            <ol class="repro">
+              <li><span>Pick <strong>Login (demo site)</strong> and <strong>Version 1</strong>, then click <strong>Run Test</strong>. It passes and becomes the baseline.</span></li>
+              <li><span>Switch to <strong>Version 2</strong>, where the "Sign in" button became a <code>&lt;div&gt;</code>, and run again. The mouse still signs in, but the keyboard run fails.</span></li>
+              <li><span>Or pick a real site, such as <strong>Swag Labs</strong>, to check a live login.</span></li>
+            </ol>
+          </section>
         </div>
 
         <div id="result-running" hidden>
