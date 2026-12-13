@@ -35,6 +35,7 @@ class Step(BaseModel):
 
 class Scenario(BaseModel):
     name: str
+    title: str = ""
     description: str = ""
     url: str = ""
     steps: list[Step] = Field(min_length=1)

@@ -1,0 +1,26 @@
+{
+  "name": "the-internet-login",
+  "title": "The Internet: login (real site)",
+  "description": "Real practice site: sign in on The Internet (herokuapp)",
+  "url": "https://the-internet.herokuapp.com/login",
+  "steps": [
+    {
+      "action": "fill",
+      "target": "Username field",
+      "value": "tomsmith"
+    },
+    {
+      "action": "fill",
+      "target": "Password field",
+      "value": "SuperSecretPassword!"
+    },
+    {
+      "action": "click",
+      "target": "Login button"
+    },
+    {
+      "action": "expect_text",
+      "value": "You logged into a secure area!"
+    }
+  ]
+}

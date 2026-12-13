@@ -1,0 +1,26 @@
+{
+  "name": "saucedemo-login",
+  "title": "Swag Labs: login (real site)",
+  "description": "Real practice site: sign in to the Swag Labs demo shop",
+  "url": "https://www.saucedemo.com/",
+  "steps": [
+    {
+      "action": "fill",
+      "target": "Username field",
+      "value": "standard_user"
+    },
+    {
+      "action": "fill",
+      "target": "Password field",
+      "value": "secret_sauce"
+    },
+    {
+      "action": "click",
+      "target": "Login button"
+    },
+    {
+      "action": "expect_text",
+      "value": "Products"
+    }
+  ]
+}

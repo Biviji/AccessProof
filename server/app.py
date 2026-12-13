@@ -137,7 +137,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def runs() -> list[dict]:
         items = [{"id": s.id, "scenario": s.scenario, "url": s.url, "status": s.status, "verdict": None, "summary": ""} for s in manager.active()]
         for r in list_results(base_settings):
-            items.append({"id": r.id, "scenario": r.scenario, "url": r.url, "status": "done", "verdict": r.verdict, "summary": r.summary, "started_at": r.started_at})
+            items.append({"id": r.id, "scenario": r.scenario, "url": r.url, "status": "done", "verdict": r.verdict, "summary": r.summary, "started_at": r.started_at, "duration_s": r.duration_s})
         return items
 
     @app.get("/api/runs/{run_id}")
