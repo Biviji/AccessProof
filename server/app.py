@@ -81,6 +81,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     manager = RunManager()
     app = FastAPI(title="AccessProof")
     app.include_router(demo_router)
+    @app.middleware("http")
+    async def revalidate_ui(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path == "/" or request.url.path.startswith("/ui/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     app.mount("/artifacts", StaticFiles(directory=base_settings.runs_dir), name="artifacts")
     app.mount("/ui", StaticFiles(directory=UI_DIR), name="ui")
 
