@@ -49,7 +49,7 @@ def settle(page: Page, timeout_ms: int = 3000) -> None:
 
 def safe_screenshot(page: Page) -> bytes | None:
     try:
-        return page.screenshot(type="png")
+        return page.screenshot(type="png", scale="css")
     except PlaywrightError:
         return None
 

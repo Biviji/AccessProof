@@ -25,7 +25,7 @@ class Launcher:
     @contextmanager
     def session(self, video_dir: Path | None = None, on_page: Callable[[Page], None] | None = None) -> Iterator[Session]:
         width, height = self.settings.viewport
-        options: dict = {"viewport": {"width": width, "height": height}}
+        options: dict = {"no_viewport": True} if not self.settings.headless else {"viewport": {"width": width, "height": height}}
         if video_dir is not None:
             video_dir.mkdir(parents=True, exist_ok=True)
             options["record_video_dir"] = str(video_dir)
@@ -48,7 +48,8 @@ class Launcher:
 @contextmanager
 def open_browser(settings: Settings) -> Iterator[Launcher]:
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=settings.headless)
+        args = [] if settings.headless else ["--start-maximized"]
+        browser = playwright.chromium.launch(headless=settings.headless, args=args)
         try:
             yield Launcher(browser, settings)
         finally:
