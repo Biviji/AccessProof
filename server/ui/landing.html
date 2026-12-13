@@ -39,21 +39,80 @@
       <p class="note">A run takes about 20 seconds: a mouse run, a keyboard run and an axe-core check. Run Version 1, then Version 2, where "Sign in" became a <code>&lt;div&gt;</code>.<span id="scenario-count" class="mono"></span></p>
       <p class="status"><span class="dot" id="status-dot" aria-hidden="true"></span><span id="status-text">Real Chromium · axe-core · LLM status loading</span></p>
 
-      <figure class="path" aria-labelledby="path-caption">
-        <svg viewBox="0 0 1400 270" role="img" aria-labelledby="path-title">
-          <title id="path-title">Keyboard focus path on Version 2: Email, Password, Show password, then focus skips Sign in and lands on Forgot password.</title>
-          <path class="seg" d="M60 70 L220 120 L390 160" />
-          <path class="skip-arc" d="M390 160 Q520 20 650 190" />
-          <path class="seg" d="M650 190 L760 205" />
-          <path class="trail" d="M760 205 L1360 120" />
-          <g class="node" transform="translate(60 70)"><circle r="6"/><text class="lbl" y="34">Email</text><text class="sub" y="52">Tab 1</text></g>
-          <g class="node" transform="translate(220 120)"><circle r="6"/><text class="lbl" y="34">Password</text><text class="sub" y="52">Tab 2 · no focus ring</text></g>
-          <g class="node" transform="translate(390 160)"><circle r="6"/><text class="lbl" y="34">Show password</text><text class="sub" y="52">Tab 3 · no name</text></g>
-          <g class="node missed" transform="translate(520 180)"><rect x="-46" y="-17" width="92" height="34" rx="6"/><text class="lbl" y="5">Sign in</text><text class="sub" y="38">skipped by Tab</text></g>
-          <g class="node landed" transform="translate(650 190)"><circle r="14" class="halo"/><circle r="6"/><text class="lbl" y="42">Forgot password?</text><text class="sub" y="60">Tab 4</text></g>
-        </svg>
-        <figcaption id="path-caption" class="mono">Keyboard path on Version 2 of the demo · "Sign in" never gets focus · run FAIL</figcaption>
-      </figure>
+      <section class="bento" aria-labelledby="bento-title">
+        <h2 id="bento-title" class="sr-only">What a run shows</h2>
+        <article class="cell verdict-cell">
+          <p class="cell-tag">Result</p>
+          <div class="verdict">
+            <span class="verdict-word">FAIL</span>
+            <div>
+              <h3>Login — Version 2</h3>
+              <p>"Sign in" can't be reached with the keyboard.</p>
+            </div>
+          </div>
+          <ul class="chips">
+            <li>Mouse <b class="ok">PASS</b></li>
+            <li>Keyboard <b class="bad">FAIL</b></li>
+            <li>Regressions <b class="bad">6</b></li>
+            <li>axe <b class="bad">1</b></li>
+          </ul>
+          <p class="cell-tag">Keyboard path</p>
+          <ol class="tabs-path">
+            <li>Email</li>
+            <li>Password</li>
+            <li>Show password</li>
+            <li class="skipped">Sign in <small>skipped</small></li>
+            <li class="landed">Forgot password?</li>
+          </ol>
+        </article>
+
+        <article class="cell shot-cell">
+          <p class="cell-tag">Evidence</p>
+          <h3>The moment focus should have reached "Sign in"</h3>
+          <img src="/ui/landing/focus-missed.webp" width="1536" height="730" alt="The demo login: a red dashed box marks Sign in, which Tab skipped, and a green box marks Forgot password, where focus went.">
+        </article>
+
+        <article class="cell">
+          <p class="cell-tag">Suggested fix</p>
+          <h3>Use a real button</h3>
+          <pre><code>&lt;button type="submit"&gt;
+  Sign in
+&lt;/button&gt;</code></pre>
+        </article>
+
+        <article class="cell">
+          <p class="cell-tag">Changed since the baseline</p>
+          <ul class="diff">
+            <li><span>role</span> button <b>→ text</b></li>
+            <li><span>Tab</span> reached <b>→ skipped</b></li>
+            <li><span>eye</span> named <b>→ no name</b></li>
+            <li><span>axe</span> <b>+ button-name</b></li>
+          </ul>
+        </article>
+
+        <article class="cell wide-cell">
+          <p class="cell-tag">Screen reader view</p>
+          <h3>What a blind user hears</h3>
+          <ul class="reader">
+            <li><span>Version 1</span><q>Sign in, button</q></li>
+            <li><span>Version 2</span><q class="bad">Sign in</q><em>plain text, nothing to press</em></li>
+          </ul>
+        </article>
+
+        <article class="cell">
+          <p class="cell-tag">AI agent</p>
+          <h3>Finds elements by meaning</h3>
+          <p>"Sign in button" is found from a screenshot, not a CSS selector. About 4 LLM calls per run.</p>
+        </article>
+
+        <article class="cell">
+          <p class="cell-tag">CI</p>
+          <h3>Blocks the merge</h3>
+          <pre><code>$ accessproof run
+Verdict: FAIL
+exit code 1</code></pre>
+        </article>
+      </section>
     </section>
 
     <section id="catches" class="section" aria-labelledby="catches-title">
